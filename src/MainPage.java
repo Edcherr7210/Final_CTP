@@ -5,6 +5,7 @@ import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.nio.charset.MalformedInputException;
 import java.sql.*;
 import java.util.Objects;
 
@@ -326,5 +327,6 @@ public class MainPage extends JFrame implements ActionListener {
             }
         }
     }
+    
 
 }
