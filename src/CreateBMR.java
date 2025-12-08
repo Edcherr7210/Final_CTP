@@ -12,7 +12,7 @@ public class CreateBMR extends JFrame {
     private double bmr;
     private String userOrEmail;
 
-    CreateBMR(String userOrEmail){
+    CreateBMR(String userOrEmail) throws SQLException {
         this.userOrEmail = userOrEmail;
         CreateConnection();
         dispose();
@@ -20,15 +20,10 @@ public class CreateBMR extends JFrame {
 
     }
 
-    void CreateConnection(){
-        Connection con = null;
+    void CreateConnection() throws SQLException {
+        Connection con = Database.getConnection();
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection(
-                    "jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC",
-                    "root",
-                    "Mynumberis#121"
-            );
+
 
             // First, retrieve user data
             String selectQuery = "SELECT * FROM INFO WHERE Username = ? OR Email = ?";
@@ -89,7 +84,7 @@ public class CreateBMR extends JFrame {
             updateStmt.close();
             weightStmt.close();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             System.err.println("Database error: " + e.getMessage());
             e.printStackTrace();
         } finally {

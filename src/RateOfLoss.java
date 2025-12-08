@@ -108,7 +108,11 @@ public class RateOfLoss extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == home){
-            new MainPage(this.user);
+            try {
+                new MainPage(this.user);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
             dispose();
         }
         else if(e.getSource() == back){
@@ -120,7 +124,11 @@ public class RateOfLoss extends JFrame implements ActionListener {
             if (first.isSelected()) selected = 0.5;
             else if (second.isSelected()) selected = 1.0;
             else if (third.isSelected()) selected = 2.0;
-            createConnection(selected);
+            try {
+                createConnection(selected);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
 
             try {
                 new CreatePlan(this.user);
@@ -136,10 +144,9 @@ public class RateOfLoss extends JFrame implements ActionListener {
 
     }
 
-    void createConnection(double selected){
+    void createConnection(double selected) throws SQLException {
+        Connection con = Database.getConnection();
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true", "root", "Mynumberis#121");
 
             // Fixed SQL query - proper INSERT syntax
             String input = "UPDATE weightLoss SET RateOfLoss = ? Where Username = ? ";
@@ -153,7 +160,7 @@ public class RateOfLoss extends JFrame implements ActionListener {
             pstmt.close();
             con.close();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             System.err.println("Database error: " + e.getMessage());
             e.printStackTrace();
         }

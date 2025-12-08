@@ -113,7 +113,11 @@ public class ActivityFactor extends JFrame implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == home) {
-            new MainPage(this.user);
+            try {
+                new MainPage(this.user);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
             dispose();
         } else if (e.getSource() == back) {
             new CaloriePlan(this.user);
@@ -136,8 +140,8 @@ public class ActivityFactor extends JFrame implements ActionListener {
 
     void createConnection(double activityFactor){
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true", "root", "Mynumberis#121");
+
+            Connection con = Database.getConnection();
 
             // Fixed SQL query - proper INSERT syntax
             String input = "UPDATE weightLoss SET ActivityFactor = ? Where Username = ? ";
@@ -151,7 +155,7 @@ public class ActivityFactor extends JFrame implements ActionListener {
             pstmt.close();
             con.close();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             System.err.println("Database error: " + e.getMessage());
             e.printStackTrace();
         }

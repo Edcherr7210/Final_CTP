@@ -152,10 +152,9 @@ public class Info extends JFrame implements ActionListener {
 
     }
 
-    void CreateConnection(){
+    void CreateConnection() throws SQLException {
+        Connection con = Database.getConnection();
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver"); // Updated driver
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC", "root", "Mynumberis#121");
             Statement stmt = con.createStatement();
 
             String input = "INSERT INTO info (Username, email, Weight, Height, age, gender) VALUES (?, ?, ?, ?, ?, ?)";
@@ -177,7 +176,7 @@ public class Info extends JFrame implements ActionListener {
             new MainPage(this.username);
             dispose();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             System.err.println("Database error: " + e.getMessage());
         }
     }
@@ -190,7 +189,11 @@ public class Info extends JFrame implements ActionListener {
             this.age = inAge.getText();
             this.height = inHeight.getText();
 
-            CreateConnection();
+            try {
+                CreateConnection();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
         }
     }
 }

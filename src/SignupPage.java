@@ -138,8 +138,7 @@ public class SignupPage extends JFrame implements ActionListener {
     //Create Connection for database to create and save account
     void CreateConnection(){
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true", "root", "Mynumberis#121");
+            Connection con = Database.getConnection();
             Statement stmt = con.createStatement();
 
             //Adds Info
@@ -175,7 +174,7 @@ public class SignupPage extends JFrame implements ActionListener {
             new Info(this.user, this.email);
             dispose();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             System.err.println("Database error: " + e.getMessage());
             error.setText("Database error occurred");
             error.setForeground(Color.RED);
@@ -188,8 +187,7 @@ public class SignupPage extends JFrame implements ActionListener {
         proceed = true;
 
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC", "root", "Mynumberis#121");
+            Connection con = Database.getConnection();
             Statement stmt = con.createStatement();
             ResultSet rs = stmt.executeQuery("SELECT * FROM logOrSign;");
 
@@ -219,7 +217,7 @@ public class SignupPage extends JFrame implements ActionListener {
             stmt.close();
             con.close();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             System.err.println("Database error: " + e.getMessage());
             error.setText("Database connection error");
             error.setForeground(Color.RED);

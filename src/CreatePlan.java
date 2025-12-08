@@ -78,14 +78,10 @@ public class CreatePlan {
     }
 
 
-    void updateDB() {
+    void updateDB() throws SQLException {
+        Connection con = Database.getConnection();
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(
-                    "jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true",
-                    "root",
-                    "Mynumberis#121"
-            );
+
 
             // Update weightLoss
             String input = "UPDATE weightLoss SET CalorieDaily = ?, duration = ? WHERE Username = ?";
@@ -123,7 +119,7 @@ public class CreatePlan {
             checkStmt.close();
             con.close();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             e.printStackTrace();
         }
     }

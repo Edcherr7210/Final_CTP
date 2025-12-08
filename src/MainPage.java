@@ -42,7 +42,7 @@ public class MainPage extends JFrame implements ActionListener {
         }
     }
 
-    MainPage(String user){
+    MainPage(String user) throws SQLException {
         JPanel lGBG = new JPanel();
         JPanel navP = new JPanel();
         this.userOrEmail = user;
@@ -158,15 +158,9 @@ public class MainPage extends JFrame implements ActionListener {
     }
 
     // Load BMR when the page first opens
-    void loadBMROnStartup() {
-        Connection con = null;
+    void loadBMROnStartup() throws SQLException {
+        Connection con = Database.getConnection();
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection(
-                    "jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC",
-                    "root",
-                    "Mynumberis#121"
-            );
 
             String selectQuery = "SELECT BMR FROM INFO WHERE Username = ? OR Email = ?";
             PreparedStatement selectStmt = con.prepareStatement(selectQuery);
@@ -192,7 +186,7 @@ public class MainPage extends JFrame implements ActionListener {
             rs.close();
             selectStmt.close();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             System.err.println("Database error loading BMR: " + e.getMessage());
             this.bmr.setText("Error loading BMR");
             this.bmr.setForeground(Color.RED);
@@ -207,16 +201,9 @@ public class MainPage extends JFrame implements ActionListener {
         }
     }
 
-    void loadCreatedPlan(){
-        Connection con = null;
+    void loadCreatedPlan() throws SQLException {
+        Connection con = Database.getConnection();
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            con = DriverManager.getConnection(
-                    "jdbc:mysql://localhost:3306/calorieTracker?useSSL=false&serverTimezone=UTC",
-                    "root",
-                    "Mynumberis#121"
-            );
-
             String selectQuery = "SELECT CalorieDaily FROM weightLoss WHERE Username = ?";
             PreparedStatement selectStmt = con.prepareStatement(selectQuery);
             selectStmt.setString(1, this.userOrEmail);
@@ -241,7 +228,7 @@ public class MainPage extends JFrame implements ActionListener {
             rs.close();
             selectStmt.close();
 
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (SQLException e) {
             System.err.println("Database error loading BMR: " + e.getMessage());
             this.cDaily.setText("Error loading BMR");
             this.cDaily.setForeground(Color.RED);
@@ -260,7 +247,11 @@ public class MainPage extends JFrame implements ActionListener {
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == calcBMR){
             // Calculate BMR first
-            CreateBMR bmrCalculator = new CreateBMR(this.userOrEmail);
+            try {
+                CreateBMR bmrCalculator = new CreateBMR(this.userOrEmail);
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
 
             // Then update the display (don't dispose yet!)
             UpdateBMR();
